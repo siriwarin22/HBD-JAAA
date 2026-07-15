@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>สุขสันต์วันเกิด 🎉</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for clean, festive icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Mitr & Itim for professional yet sweet Thai handwriting typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Mitr', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .font-handwriting {
+            font-family: 'Itim', cursive;
+        }
+        /* Heartbeats and pulses animations for interactive elements */
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 2s infinite ease-in-out;
+        }
+        /* Floating hearts styling in background */
+        @keyframes float-heart {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(-100vh) scale(1.3) rotate(360deg); opacity: 0; }
+        }
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            color: #f43f5e;
+            pointer-events: none;
+            animation: float-heart 6s linear infinite;
+        }
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 12s linear infinite;
+        }
+        /* Scroll animation - fade in and slide up */
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .scroll-animate.in-view {
+            animation: fade-in-up 0.8s ease-out forwards;
+        }
+        /* Custom Polaroid tape effect */
+        .washi-tape {
+            background: rgba(244, 63, 94, 0.25);
+            backdrop-filter: blur(1px);
+            box-shadow: 0px 1px 3px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="bg-[#FFF5F5] text-slate-800">
+
+    <!-- Audio element for background music playback -->
+    <audio id="background-audio" preload="metadata" loop autoplay>
+        <source src="Ed Sheeran Photograph Official Lyric Video.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Hidden YouTube API container rendered offscreen (NOT 0x0 size) so YouTube API allows audio playing -->
+    <div id="youtube-player-container" style="position: fixed; top: -9999px; left: -9999px; width: 200px; height: 200px; overflow: hidden; pointer-events: none; z-index: -9999;">
+        <div id="yt-player"></div>
+    </div>
+
+    <!-- MAIN INTERACTIVE VIEW -->
+    <div class="relative min-h-screen w-full flex flex-col items-center justify-between overflow-hidden">
+        
+        <!-- SCREEN 1: Minimalist First Entrance Page (Clean, waiting for user command to start music/fireworks) -->
+        <div id="screen-landing" class="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gradient-to-br from-[#FFF5F5] to-[#FFE3E3] transition-all duration-1000 p-6">
+            <div class="text-center max-w-sm px-4">
+                <div class="mb-8 relative flex justify-center">
+                    <div class="w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-lg text-5xl animate-pulse-slow">
+                        🎁
+                    </div>
+                </div>
+                <h1 class="text-2xl font-bold text-rose-500 mb-2 leading-snug">มีของขวัญส่งตรงถึงคุณพี่</h1>
+                <p class="text-slate-500 font-handwriting text-lg mb-8">กดปุ่มสีแดงเพื่อเปิดดูของขวัญได้เลยนะ ✨</p>
+                
+                <button id="btn-open" class="px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-lg rounded-full shadow-lg shadow-rose-300 transform active:scale-95 transition-all duration-300 hover:shadow-xl w-full">
+                    เปิดกล่องของขวัญ 💖
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: Immersive Fireworks Experience -->
+        <div id="screen-fireworks" class="absolute inset-0 z-30 hidden bg-[#0b0914] flex-col items-center justify-center transition-all duration-1000">
+            <canvas id="fireworks-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+            
+            <div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none px-6 text-center">
+                <h2 id="firework-text-1" class="text-3xl md:text-4xl font-bold text-white opacity-0 transition-all duration-1000 transform translate-y-4 font-handwriting tracking-wide">
+                    🎉 Happy Birthday 🎉
+                </h2>
+                <h2 id="firework-text-2" class="text-xl md:text-2xl text-pink-300 opacity-0 transition-all duration-1000 transform translate-y-4 mt-3 font-handwriting">
+                    ขอให้วันเกิดปีนี้เป็นปีที่ดีที่สุดของคุณน้ามอมรรัตน์!
+                </h2>
+            </div>
+            
+            <button id="btn-skip" class="absolute bottom-10 right-6 z-20 px-5 py-2 bg-white/10 backdrop-blur-md text-white border border-white/20 text-sm rounded-full tracking-wider hover:bg-white/20 active:scale-95 transition-all">
+                ข้ามแอนิเมชั่น <i class="fas fa-chevron-right ml-1"></i>
+            </button>
+        </div>
+
+        <!-- SCREEN 3: The Polaroid Scrapbook Memory Album -->
+        <div id="screen-main" class="absolute inset-0 z-20 hidden overflow-y-auto w-full bg-gradient-to-b from-[#FFF5F5] via-[#FFEBEB] to-[#FFE3E3] pb-16 flex flex-col items-center">
+            
+            <!-- Floating Rotating Music Control Disc (Lets user pause/play Ed Sheeran at any time) -->
+            <button id="btn-audio-toggle" class="fixed top-4 right-4 z-50 w-12 h-12 bg-white rounded-full shadow-lg border border-rose-100 flex items-center justify-center text-rose-500 focus:outline-none transition-all active:scale-90">
+                <i id="music-disc-icon" class="fas fa-music text-xl animate-spin-slow"></i>
+            </button>
+
+            <!-- Interactive Background Particles Canvas (Provides sweet heart shapes) -->
+            <div id="hearts-container" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+            <!-- Page Title Header -->
+            <div class="relative z-10 text-center pt-16 px-6 max-w-md w-full">
+                <span class="px-4 py-1.5 bg-rose-100 text-rose-600 rounded-full text-xs font-semibold uppercase tracking-wider mb-3 inline-block">My Memory Scrapbook</span>
+                <h1 class="text-3xl font-bold text-slate-800 tracking-tight leading-tight mb-2 font-handwriting text-4xl">Burn book 📖</h1>
+                <p class="text-xs text-slate-500 mt-2">แตะที่รูปภาพเพื่อเปิดไฟส่องดูรูปแบบขยายใหญ่ชัดเจนได้นะ</p>
+                <div class="h-1 w-20 bg-rose-400 mx-auto rounded-full mt-4"></div>
+            </div>
+
+            <!-- Polaroid Album Board (Images will be rendered dynamically with polaroid offsets and tapes) -->
+            <div class="relative z-10 px-4 mt-10 max-w-md w-full flex flex-col gap-10" id="scrapbook-album-container">
+                <!-- Dynamically generated Polaroid cards will live here -->
+            </div>
+
+            <!-- Warm Heartfelt Wishes Letter Box -->
+            <div class="relative z-10 px-4 mt-12 max-w-md w-full">
+                <div class="bg-white/80 backdrop-blur-md border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xl shadow-rose-200/50 relative overflow-hidden">
+                    
+                    <!-- Top Ribbon decoration -->
+                    <div class="absolute -top-6 -right-6 w-20 h-20 bg-rose-200/20 rounded-full blur-xl"></div>
+                    <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-rose-200/20 rounded-full blur-xl"></div>
+                    
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-rose-100 rounded-2xl flex items-center justify-center text-rose-500 text-xl">
+                            <i class="fas fa-envelope-open-text"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">จดหมายอวยพรสุดพิเศษ</h3>
+                            <p class="text-xs text-rose-400">จากคนที่หวังดีที่สุดของคุณ 🦀</p>
+                        </div>
+                    </div>
+
+                    <!-- Beautiful Thai Birthday Wish Statement -->
+                    <div class="text-slate-700 leading-relaxed font-handwriting text-2xl space-y-4 border-l-2 border-rose-300 pl-4 py-1">
+                        <p>
+                            ขอให้มีความสุขในทุกๆวัน อะไรไม่ดีขอให้ออกจากชีวิตไปสุขภาพร่างกายแข็งแรง เป็นที่รักของทุกคน รักๆ
+                        </p>
+                        <p>
+                            อะไรที่ดีก็ขอให้อยู่ด้วยนานๆ อะไรที่คอยแต่จะหาผลหาประโยชน์ก็หายไป
+                        </p>
+                        <p>
+                            ชีวิตคนเราอย่าไปกินของไม่อร่อย ออกจากบ้านก็ขอให้โชคดีมีชัย เจอลูกค้าน่ารัก เจอคนใจดีเยอะๆ นะคะ
+                        </p>
+                    </div>
+
+                    <!-- Personalized Signature block -->
+                    <div class="mt-8 text-right">
+                        <span class="text-slate-400 text-xs block mb-1">ด้วยรักและคิดถึง</span>
+                        <span class="font-bold text-rose-500 font-handwriting text-3xl">จากน้องปูลม 🦀❤️</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer indicator -->
+            <div class="relative z-10 text-center mt-12 text-slate-400 text-xs font-handwriting">
+                <p>สร้างด้วยรักแด่เพื่อนเลิฟเดือนกันยากูกลับแน่ • 2026</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- IMAGE LIGHTBOX ZOOM POPUP (Displays Polaroid detail in high resolution) -->
+    <div id="lightbox" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4" onclick="closeLightbox()">
+        <button class="absolute top-6 right-6 text-white/70 hover:text-white text-3xl focus:outline-none">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="bg-white p-4 pb-12 rounded-lg shadow-2xl w-full max-w-lg transform scale-95 transition-all duration-300 flex flex-col justify-between" onclick="event.stopPropagation()">
+            <!-- Video / Image Container Box -->
+            <div class="relative w-full aspect-[4/3] bg-black rounded overflow-hidden flex items-center justify-center">
+                <!-- Image Tag -->
+                <img id="lightbox-img" src="" class="w-full h-full object-contain hidden">
+                
+                <!-- MP4/Direct Video Tag -->
+                <video id="lightbox-video" controls class="w-full h-full object-contain hidden"></video>
+                
+                <!-- YouTube Iframe Embed Tag -->
+                <iframe id="lightbox-iframe" class="w-full h-full hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p id="lightbox-caption" class="text-slate-800 font-handwriting text-2xl text-center mt-4 px-2"></p>
+        </div>
+    </div>
+
+    <!-- SYSTEM LOGIC, MUSIC PLAYER, FIREWORKS ENGINE, AND DATA STORES -->
+    <script>
+        // =========================================================================
+        // 🚨 แก้ไขรูปภาพและวิดีโอของคุณตรงนี้ (🚨 CHANGE YOUR IMAGES & VIDEOS HERE 🚨)
+        // =========================================================================
+        // คุณสามารถกำหนด 'type' ได้ 3 รูปแบบ:
+        // 1. type: "image" -> ใส่รูปภาพทั่วไป (url: ลิงก์รูปภาพ)
+        // 2. type: "video" -> ใส่ไฟล์วิดีโอ .mp4/.mov ทั่วไป (url: ลิงก์วิดีโอ, thumbnail: รูปหน้าปกวิดีโอ)
+        // 3. type: "youtube" -> ใส่วิดีโอจาก YouTube (url: ลิงก์แชร์หรือลิงก์แบบ Embed, thumbnail: รูปปกดึงออโต้)
+        // =========================================================================
+        const ALBUM_ITEMS = [
+            {
+                type: "image",
+                url: "Pic/1.jpg",
+                caption: "เรารู้จักกันมานานมากแล้วตั้งแต่อนุบาลได้ อันนี้คือสมัยม.ไหนแล้ว 2 หรือ 3 ซ้อมคอมไปแข่งศิลปหัตกรรมด้วยกัน 💕"
+            },
+            {
+                type: "image",
+                url: "Pic/2.jpg",
+                caption: "อันนี้คือตอนที่เราสมัครอาชีวด้วยกันโคตรเริ่ดกลับ มีความแวะแมคโครทำไมไม่รู้ แต่ก็สนุกดีนะ"
+            },
+            {
+                type: "image",
+                url: "Pic/3.jpg",
+                caption: "อันนี้คือหลังจากไปมอบตัวหรือเปล่าวะหรือทำอะไรไม่รู้"
+            },
+            {
+                type: "image",
+                url: "Pic/4.jpg",
+                caption: "อันนี้ปีไหน 1 ป้ะ"
+            },
+            {
+                type: "video",
+                url: "Pic/5.mov", // 👈 ใส่ลิงก์วิดีโอ .mp4 ของคุณตรงนี้ หรือใช้ชื่อไฟล์ เช่น "my_video.mp4"
+                thumbnail: "Pic/Screenshot 2569-07-15 at 20.22.45.png", // 👈 ใส่ลิงก์รูปหน้าปกของวิดีโอนี้
+                caption: "ไปร้องคาราโอเกะกันสนุกมาก"
+            },
+            {
+                type: "image",
+                url: "Pic/6.jpg",
+                caption: "เข้าค่ายลูกเสือมอมๆ"
+            },
+            {
+                type: "image",
+                url: "Pic/7.jpg",
+                caption: "ขอบคุณที่พาฉันไปเหวนหรือว่าเวลาที่อยากกินอะไรเจ้ก็จะพาฉันไปตลอดเลย ขอบคุณมากๆเลยน้าาาาาาาา"
+            },
+            {
+                type: "image",
+                url: "Pic/11.png",
+                caption: "ปัจจุบันแม้เราจะห่างกันมากแต่รักเหมือนเดิมเด้อออออ 💖"
+            },
+        ];
+
+        // --- FIREWORKS GRAPHICS ENGINE ---
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let fireworks = [];
+        let particles = [];
+        let fireworksActive = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Firework {
+            constructor(sx, sy, tx, ty) {
+                this.x = sx;
+                this.y = sy;
+                this.sx = sx;
+                this.sy = sy;
+                this.tx = tx;
+                this.ty = ty;
+                this.distanceToTarget = calculateDistance(sx, sy, tx, ty);
+                this.distanceTraveled = 0;
+                this.coordinates = [];
+                this.coordinateCount = 3;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = 2;
+                this.acceleration = 1.05;
+                this.brightness = randomRange(50, 70);
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+
+                this.speed *= this.acceleration;
+
+                let vx = Math.cos(this.angle) * this.speed;
+                let vy = Math.sin(this.angle) * this.speed;
+                this.distanceTraveled = calculateDistance(this.sx, this.sy, this.x + vx, this.y + vy);
+
+                if (this.distanceTraveled >= this.distanceToTarget) {
+                    createParticles(this.tx, this.ty);
+                    fireworks.splice(index, 1);
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsl(${randomRange(0, 360)}, 100%, ${this.brightness}%)`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.coordinates = [];
+                this.coordinateCount = 5;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = randomRange(0, Math.PI * 2);
+                this.speed = randomRange(1, 10);
+                this.friction = 0.95;
+                this.gravity = 1;
+                this.hue = randomRange(0, 360);
+                this.brightness = randomRange(50, 80);
+                this.alpha = 1;
+                this.decay = randomRange(0.015, 0.03);
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+
+                if (this.alpha <= this.decay) {
+                    particles.splice(index, 1);
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsla(${this.hue}, 100%, ${this.brightness}%, ${this.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        function calculateDistance(p1x, p1y, p2x, p2y) {
+            return Math.sqrt(Math.pow(p1x - p2x, 2) + Math.pow(p1y - p2y, 2));
+        }
+
+        function randomRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        function createParticles(x, y) {
+            let particleCount = 40;
+            while (particleCount--) {
+                particles.push(new Particle(x, y));
+            }
+        }
+
+        let lastLaunchTime = 0;
+        function loopFireworks() {
+            if (!fireworksActive) return;
+            requestAnimationFrame(loopFireworks);
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(11, 9, 20, 0.4)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            let i = fireworks.length;
+            while (i--) {
+                fireworks[i].draw();
+                fireworks[i].update(i);
+            }
+
+            let j = particles.length;
+            while (j--) {
+                particles[j].draw();
+                particles[j].update(j);
+            }
+
+            let now = Date.now();
+            if (now - lastLaunchTime > randomRange(400, 900)) {
+                let startX = canvas.width / 2 + randomRange(-100, 100);
+                let startY = canvas.height;
+                let targetX = randomRange(50, canvas.width - 50);
+                let targetY = randomRange(50, canvas.height / 2 + 50);
+                fireworks.push(new Firework(startX, startY, targetX, targetY));
+                lastLaunchTime = now;
+            }
+        }
+
+        // --- AUDIO PLAYER INTEGRATION ---
+        const audioElement = document.getElementById('background-audio');
+        let isMusicPlaying = false;
+
+        // Try to autoplay when page loads
+        window.addEventListener('load', () => {
+            audioElement.play().catch(error => {
+                console.warn('Autoplay prevented - user gesture required:', error);
+            });
+        });
+
+        // Update UI when audio state changes
+        audioElement.addEventListener('play', () => {
+            isMusicPlaying = true;
+            updateMusicDiscUI(true);
+            console.log('Music started playing');
+        });
+
+        audioElement.addEventListener('pause', () => {
+            isMusicPlaying = false;
+            updateMusicDiscUI(false);
+            console.log('Music paused');
+        });
+
+        function updateMusicDiscUI(isPlaying) {
+            const discIcon = document.getElementById('music-disc-icon');
+            if (isPlaying) {
+                discIcon.classList.add('animate-spin-slow');
+                discIcon.classList.remove('text-slate-400');
+                discIcon.classList.add('text-rose-500');
+            } else {
+                discIcon.classList.remove('animate-spin-slow');
+                discIcon.classList.remove('text-rose-500');
+                discIcon.classList.add('text-slate-400');
+            }
+        }
+
+        // Toggle Sound Player Controls manually
+        document.getElementById('btn-audio-toggle').addEventListener('click', () => {
+            if (isMusicPlaying) {
+                audioElement.pause();
+            } else {
+                audioElement.play().catch(e => console.error('Error playing audio:', e));
+            }
+        });
+
+        // --- INTERFACE AND NAVIGATION ANIMATIONS ---
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        window.onload = function() {
+            // Draw Polaroid Scrapbook Board from image & video array
+            renderScrapbookAlbum();
+            // Start heart shower in background
+            generateHeartsBackground();
+            
+            // Observe only scroll-animate elements inside My Memory Scrapbook
+            setTimeout(() => {
+                document.querySelectorAll('#screen-main .scroll-animate').forEach(el => {
+                    observer.observe(el);
+                });
+            }, 100);
+        };
+
+        // Click Start Button Sequence
+        document.getElementById('btn-open').addEventListener('click', () => {
+            // Music is already playing, just continue with animations
+
+            // 2. Animate out landing gate
+            const landing = document.getElementById('screen-landing');
+            const fireworksScreen = document.getElementById('screen-fireworks');
+            
+            landing.classList.add('opacity-0');
+            setTimeout(() => {
+                landing.classList.add('hidden');
+                fireworksScreen.classList.remove('hidden');
+                fireworksScreen.classList.add('flex');
+                
+                // Start physical particle loop
+                fireworksActive = true;
+                loopFireworks();
+                
+                // Gradually display love text overlays during show
+                setTimeout(() => {
+                    const text1 = document.getElementById('firework-text-1');
+                    text1.classList.remove('opacity-0', 'translate-y-4');
+                }, 1500);
+
+                setTimeout(() => {
+                    const text2 = document.getElementById('firework-text-2');
+                    text2.classList.remove('opacity-0', 'translate-y-4');
+                }, 3200);
+
+                // Autoplay transition to polaroid board after 8.5 seconds
+                setTimeout(() => {
+                    transitionToMain();
+                }, 8500);
+
+            }, 1000);
+        });
+
+        // Skip Button Action
+        document.getElementById('btn-skip').addEventListener('click', () => {
+            transitionToMain();
+        });
+
+        function transitionToMain() {
+            fireworksActive = false;
+            const fireworksScreen = document.getElementById('screen-fireworks');
+            const mainScreen = document.getElementById('screen-main');
+            
+            fireworksScreen.classList.add('opacity-0');
+            setTimeout(() => {
+                fireworksScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+                mainScreen.classList.add('flex');
+                
+                // Just in case sound failed to initialize previously, trigger it again
+                if (ytPlayer && typeof ytPlayer.playVideo === 'function' && !isMusicPlaying) {
+                    ytPlayer.unMute();
+                    ytPlayer.setVolume(100);
+                    ytPlayer.playVideo();
+                }
+            }, 800);
+        }
+
+        // --- AMBIENT FLOATING DECORATIONS ---
+        function generateHeartsBackground() {
+            const container = document.getElementById('hearts-container');
+            const icons = ['❤️', '💖', '✨', '🦀', '🌸'];
+            
+            setInterval(() => {
+                if (document.getElementById('screen-main').classList.contains('hidden')) return;
+                
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart font-handwriting text-xl';
+                heart.innerText = icons[Math.floor(Math.random() * icons.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                
+                container.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 8000);
+            }, 1000);
+        }
+
+        // --- POLAROID ALBUM SCENIC DRAWING ---
+        function renderScrapbookAlbum() {
+            const container = document.getElementById('scrapbook-album-container');
+            container.innerHTML = ''; // Fresh drawing of board
+
+            // Tilt rotation angles lists to make items look physically dropped
+            const rotationAngles = ['-rotate-3', 'rotate-2', '-rotate-2', 'rotate-3', '-rotate-1', 'rotate-4'];
+            const tapeRotations = ['rotate-12', '-rotate-12', 'rotate-6', '-rotate-6'];
+
+            ALBUM_ITEMS.forEach((photo, index) => {
+                // Circular rotation patterns
+                const randomRotation = rotationAngles[index % rotationAngles.length];
+                const randomTapeRotation = tapeRotations[index % tapeRotations.length];
+                
+                // Create polaroid card wrapper with scroll animation
+                const card = document.createElement('div');
+                card.className = `w-full bg-white p-4 pb-8 shadow-xl rounded-sm border border-slate-200/40 relative transform ${randomRotation} hover:rotate-0 hover:scale-[1.03] transition-all duration-300 cursor-pointer z-10 scroll-animate`;
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                // Bind zoom/lightbox detail trigger
+                card.onclick = () => openLightbox(photo);
+
+                // Check for thumbnail fallback
+                const displayThumbnail = photo.thumbnail || photo.url;
+                
+                // Check if item is video to render play button overlay
+                const isVideo = photo.type === 'video' || photo.type === 'youtube';
+                const playButtonOverlay = isVideo 
+                    ? `<div class="absolute inset-0 flex items-center justify-center bg-black/20 group hover:bg-black/40 transition-all">
+                         <div class="w-14 h-14 rounded-full bg-white/90 shadow-lg flex items-center justify-center text-rose-500 transform group-hover:scale-110 transition-all">
+                             <i class="fas fa-play text-xl ml-1"></i>
+                         </div>
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <!-- Hand crafted washi tape attached to polaroid headers -->
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-6 washi-tape ${randomTapeRotation} z-20"></div>
+                    
+                    <!-- Photographic display block -->
+                    <div class="w-full aspect-[4/5] bg-slate-50 border border-slate-100 overflow-hidden relative group">
+                        <img src="${displayThumbnail}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x500/fecdd3/e11d48?text=Media+Error'">
+                        ${playButtonOverlay}
+                    </div>
+                    
+                    <!-- Polaroid handwritten captions space -->
+                    <div class="pt-5 text-center px-1">
+                        <p class="text-slate-800 font-handwriting text-2xl leading-tight">${photo.caption || 'ความทรงจำที่แสนพิเศษ 💖'}</p>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // --- LIGHTBOX INTERACTIVE DETAILS ---
+        function openLightbox(item) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            const video = document.getElementById('lightbox-video');
+            const iframe = document.getElementById('lightbox-iframe');
+            const captionText = document.getElementById('lightbox-caption');
+            
+            // Reset visibility
+            img.classList.add('hidden');
+            video.classList.add('hidden');
+            iframe.classList.add('hidden');
+            
+            // Clean active sources
+            video.src = '';
+            iframe.src = '';
+
+            // Render matching player
+            if (item.type === 'video') {
+                video.src = item.url;
+                video.classList.remove('hidden');
+                // Auto-play the custom video
+                video.play().catch(() => {});
+            } else if (item.type === 'youtube') {
+                // Ensure autoplay parameter is present for YouTube
+                let ytUrl = item.url;
+                if (ytUrl.indexOf('?') > -1) {
+                    ytUrl += '&autoplay=1';
+                } else {
+                    ytUrl += '?autoplay=1';
+                }
+                iframe.src = ytUrl;
+                iframe.classList.remove('hidden');
+            } else {
+                img.src = item.url;
+                img.classList.remove('hidden');
+            }
+            
+            captionText.innerText = item.caption || 'ความทรงจำที่แสนพิเศษ 💖';
+            
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            const video = document.getElementById('lightbox-video');
+            const iframe = document.getElementById('lightbox-iframe');
+            
+            // Pause and clear players on exit to stop audio leakages
+            video.pause();
+            video.src = '';
+            iframe.src = '';
+
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+        }
+    </script>
+
+</body>
+</html>
