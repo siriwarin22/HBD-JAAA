@@ -78,7 +78,7 @@
 <body class="bg-[#FFF5F5] text-slate-800">
 
     <!-- Audio element for background music playback -->
-    <audio id="background-audio" preload="metadata" loop autoplay>
+    <audio id="background-audio" preload="metadata" loop>
         <source src="Ed Sheeran Photograph Official Lyric Video.mp3" type="audio/mpeg">
     </audio>
 
@@ -99,9 +99,11 @@
                     </div>
                 </div>
                 <h1 class="text-2xl font-bold text-rose-500 mb-2 leading-snug">มีของขวัญส่งตรงถึงคุณพี่</h1>
-                <p class="text-slate-500 font-handwriting text-lg mb-8">กดปุ่มสีแดงเพื่อเปิดดูของขวัญได้เลยนะ ✨</p>
-                
-                <button id="btn-open" class="px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-lg rounded-full shadow-lg shadow-rose-300 transform active:scale-95 transition-all duration-300 hover:shadow-xl w-full">
+                <p class="text-slate-500 font-handwriting text-lg mb-4">กดปุ่มด้านล่างเพื่อเปิดเพลงให้บรรยากาศซึ้งยิ่งขึ้นก่อนดูของขวัญ 🎶</p>
+                <button id="btn-play-music" class="mb-4 px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-lg rounded-full shadow-lg shadow-rose-300 transform active:scale-95 transition-all duration-300 hover:shadow-xl w-full">
+                    กดปุ่มนี้ก่อน 🎧
+                </button>
+                <button id="btn-open" class="hidden px-8 py-4 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-lg rounded-full shadow-lg shadow-rose-300 transform active:scale-95 transition-all duration-300 hover:shadow-xl w-full">
                     เปิดกล่องของขวัญ 💖
                 </button>
             </div>
@@ -430,12 +432,11 @@
         const audioElement = document.getElementById('background-audio');
         let isMusicPlaying = false;
 
-        // Try to autoplay when page loads
-        window.addEventListener('load', () => {
+        function playAudio() {
             audioElement.play().catch(error => {
-                console.warn('Autoplay prevented - user gesture required:', error);
+                console.warn('Audio play prevented:', error);
             });
-        });
+        }
 
         // Update UI when audio state changes
         audioElement.addEventListener('play', () => {
@@ -463,12 +464,22 @@
             }
         }
 
+        document.getElementById('btn-play-music').addEventListener('click', () => {
+            playAudio();
+            const btnOpen = document.getElementById('btn-open');
+            const btnPlayMusic = document.getElementById('btn-play-music');
+            btnOpen.classList.remove('hidden');
+            btnPlayMusic.innerText = 'เพลงกำลังเล่น 🎧';
+            btnPlayMusic.disabled = true;
+            btnPlayMusic.classList.add('opacity-70', 'cursor-not-allowed');
+        });
+
         // Toggle Sound Player Controls manually
         document.getElementById('btn-audio-toggle').addEventListener('click', () => {
             if (isMusicPlaying) {
                 audioElement.pause();
             } else {
-                audioElement.play().catch(e => console.error('Error playing audio:', e));
+                playAudio();
             }
         });
 
